@@ -9,12 +9,22 @@ import os
 from datetime import datetime
 import time
 
-# Añadir el path del proyecto
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from src.core.ecosystem_engine import Ecosystem, Species, TrophicLevel, BiodiversityCalculator
+# --- CONFIGURACIÓN DE RUTAS PARA STREAMLIT CLOUD ---
+# Obtenemos la ruta absoluta donde está este archivo (la raíz del repo)
+base_dir = os.path.dirname(os.path.abspath(__file__))
+# La carpeta donde está el código real del juego
+game_dir = os.path.join(base_dir, 'biodiversity-equilibrium')
 
-# Configuración de la página
+# Añadimos la carpeta del juego al path para que Python encuentre 'src' y 'scenarios'
+if game_dir not in sys.path:
+    sys.path.insert(0, game_dir)
+
+# Ahora ya podemos importar correctamente desde scenarios o src
+# Importamos la función principal de nuestro escenario
+from scenarios.bee_hive_scenario import run_scenario # Asumiendo que la función se llama así
+
+# --- CONFIGURACIÓN DE PÁGINA ---
 st.set_page_config(
     page_title="🌿 Biodiversity Equilibrium",
     page_icon="🦋",
