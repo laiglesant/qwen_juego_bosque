@@ -10,6 +10,8 @@ Objetivos didácticos:
 - Gestionar crecimiento poblacional sin sobrepoblar
 - Mantener biodiversidad mientras se expande la colonia
 """
+import sys
+import os
 
 from src.core.ecosystem_engine import (
     Ecosystem, Species, TrophicLevel, BiodiversityCalculator
