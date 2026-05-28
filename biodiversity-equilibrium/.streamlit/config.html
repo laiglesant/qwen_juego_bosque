@@ -1,0 +1,10 @@
+[server]
+# Esto le dice a Streamlit que la raíz del proyecto es donde está este archivo config.toml
+# Opcionalmente, podemos definir el PYTHONPATH si fuera necesario, pero usualmente
+# detectar la estructura de carpetas es suficiente si hay __init__.py
+
+# La clave real aquí es asegurar que streamlit se ejecute desde la carpeta correcta.
+# Sin embargo, la forma más infalible en Streamlit Cloud es forzar el path en .gitignore o usar un wrapper.
+
+# MEJOR SOLUCIÓN PARA STREAMLIT CLOUD:
+# Crear un archivo 'app.py' en la RAÍZ de biodiversity-equilibrium que haga el sys.path y luego importe el escenario.
