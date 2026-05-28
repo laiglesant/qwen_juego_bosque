@@ -670,6 +670,116 @@ def play_scenario():
     scenario.show_end_screen()
 
 
+def main():
+    """Función principal para Streamlit"""
+    import streamlit as st
+
+    st.set_page_config(page_title="Biodiversity Equilibrium", page_icon="🐝", layout="wide")
+    st.title("🐝 Biodiversity Equilibrium — El Panal Dorado")
+
+    # Inicializar escenario en session_state
+    if "scenario" not in st.session_state:
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            st.session_state.scenario = BeeHiveScenario()
+        st.session_state.log = buf.getvalue()
+
+    scenario: BeeHiveScenario = st.session_state.scenario
+
+    # ── Sidebar: estado ──────────────────────────────────────────────
+    with st.sidebar:
+        st.header("Estado del escenario")
+        st.metric("Tick", f"{scenario.ticks} / {scenario.max_ticks}")
+        st.metric("Fase", scenario.phase.name)
+        st.metric("Polinización", f"{scenario.pollination_progress:.1f}%")
+        st.metric("Nivel del Panal", scenario.hive_level)
+
+        st.subheader("Objetivos")
+        for obj in scenario.objectives:
+            icon = "✅" if obj.is_completed else "🔲"
+            st.write(f"{icon} **{obj.name}**: {obj.completion_value:.1f}/{obj.target_value:.1f}")
+
+    # ── Panel principal ───────────────────────────────────────────────
+    if scenario.is_game_over():
+        results = scenario.calculate_final_score()
+        st.success(f"🏆 Fin del escenario — Puntuación final: **{results['final_score']:.2f}**")
+        st.json(results)
+        if st.button("🔄 Jugar de nuevo"):
+            del st.session_state["scenario"]
+            del st.session_state["log"]
+            st.rerun()
+        return
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.subheader("Acciones")
+        if st.button("⏩ Simular tick"):
+            import io, contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                scenario.simulate_tick()
+            st.session_state.log = buf.getvalue()
+            st.rerun()
+
+        if st.button("🏗 Expandir panal"):
+            import io, contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                scenario.expand_hive()
+            st.session_state.log = buf.getvalue()
+            st.rerun()
+
+        if st.button("🌸 Polinizar manualmente"):
+            import io, contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                scenario.pollinate_action()
+            st.session_state.log = buf.getvalue()
+            st.rerun()
+
+        st.subheader("Añadir especie al ecosistema")
+        available = [
+            sp_id for sp_id in scenario.unlocked_species
+            if sp_id not in scenario.ecosystem.species
+        ]
+        if available:
+            chosen = st.selectbox("Especie disponible", available)
+            if st.button("➕ Añadir especie"):
+                import io, contextlib
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    scenario.add_species_to_ecosystem(chosen)
+                st.session_state.log = buf.getvalue()
+                st.rerun()
+        else:
+            st.info("Todas las especies desbloqueadas ya están en el ecosistema.")
+
+    with col2:
+        st.subheader("Ecosistema")
+        metrics = scenario.ecosystem.calculate_biodiversity_metrics()
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Riqueza de especies", metrics.get("species_richness", 0))
+        c2.metric("Margalef", f"{metrics.get('margalef', 0):.3f}")
+        c3.metric("Puntuación eco", f"{scenario.ecosystem.get_score():.2f}")
+
+        st.subheader("Poblaciones")
+        pop_data = {
+            sp.name: sp.base_population
+            for sp in scenario.ecosystem.species.values()
+        }
+        if pop_data:
+            import pandas as pd
+            df = pd.DataFrame(list(pop_data.items()), columns=["Especie", "Población"])
+            st.bar_chart(df.set_index("Especie"))
+
+    # ── Log de salida ─────────────────────────────────────────────────
+    if st.session_state.get("log"):
+        with st.expander("📋 Registro de actividad"):
+            st.text(st.session_state.log)
+
+
 if __name__ == "__main__":
     print("\n🐝 BIODIVERSITY EQUILIBRIUM 🐝")
     print("Escenario Tutorial: El Panal Dorado\n")
