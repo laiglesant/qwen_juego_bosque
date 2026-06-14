@@ -21,18 +21,19 @@ Asegúrate de que estos archivos estén en el repositorio:
 ### 3️⃣ Conecta tu Repositorio
 
 1. Selecciona tu repositorio: `laiglesant/qwen_juego_bosque`
-2. Elige la rama: `main` o `master`
-3. En **Main file path**, escribe: `biodiversity-equilibrium/app.py`
+2. Elige la rama: `main` (o la rama donde tengas los cambios)
+3. En **Main file path**, escribe: `app.py`
 4. En **Python version**, selecciona: `3.10` o superior
 
-### 4️⃣ Configura el Directorio de Trabajo
+### 4️⃣ Directorio de Trabajo
 
-En **Advanced settings** → **Working directory**, pon:
-```
-biodiversity-equilibrium
-```
+El `app.py` está en la **raíz** del repositorio y ya añade por sí mismo la
+carpeta `biodiversity-equilibrium` al path de Python, así que **no necesitas**
+configurar ningún directorio de trabajo especial.
 
-Esto es importante porque todo el código está dentro de esa carpeta.
+> Nota: el `requirements.txt` con las dependencias está en
+> `biodiversity-equilibrium/requirements.txt`. Si Streamlit Cloud no lo
+> detecta automáticamente, cópialo también a la raíz del repositorio.
 
 ### 5️⃣ Despliega
 
@@ -80,7 +81,7 @@ El juego calcula automáticamente:
 ## 🔧 Ejecutar Localmente (para desarrollo)
 
 ```bash
-cd biodiversity-equilibrium
+# Desde la raíz del repositorio
 
 # Instalar dependencias
 pip install -r requirements.txt

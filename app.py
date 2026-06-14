@@ -20,9 +20,9 @@ game_dir = os.path.join(base_dir, 'biodiversity-equilibrium')
 if game_dir not in sys.path:
     sys.path.insert(0, game_dir)
 
-# Ahora ya podemos importar correctamente desde scenarios o src
-# Importamos la función principal de nuestro escenario
-from scenarios.bee_hive_scenario import run_scenario # Asumiendo que la función se llama así
+# Ahora ya podemos importar correctamente desde src
+# Importamos las clases del motor del ecosistema que usa esta interfaz
+from src.core.ecosystem_engine import Ecosystem, Species, TrophicLevel
 
 # --- CONFIGURACIÓN DE PÁGINA ---
 st.set_page_config(
@@ -319,9 +319,9 @@ if not st.session_state.game_started:
     # Pantalla de inicio
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        st.image("https://images.unsplash.com/photo-1500829243541-74b677fecc2a?w=800", 
+        st.image("https://images.unsplash.com/photo-1500829243541-74b677fecc2a?w=800",
                  caption="🌿 Bienvenido a Biodiversity Equilibrium",
-                 use_column_width=True)
+                 use_container_width=True)
         
         st.markdown("""
         ## ¿Cómo jugar?
@@ -464,7 +464,7 @@ else:
                 elif warning['type'] == 'ENDANGERED':
                     st.warning(f"⚠️ {warning['message']}")
                 elif warning['type'] == 'EXTINCTION':
-                    st.critical(f"💀 {warning['message']}")
+                    st.error(f"💀 {warning['message']}")
                 elif warning['type'] == 'INCOMPLETE_FOOD_WEB':
                     st.info(f"ℹ️ {warning['message']}")
     
